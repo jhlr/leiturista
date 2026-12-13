@@ -1,0 +1,63 @@
+{
+  "todos": {
+    "pares": 50,
+    "concordancia": 0.82,
+    "kappa_classe": 0.66012084592145,
+    "kappa_ic95": [
+      0.4352409638554216,
+      0.8466257668711656
+    ],
+    "kappa_por_classe": {
+      "legivel": 0.629324546952224,
+      "ilegivel": 0.6376811594202898,
+      "sem_medidor": 1.0
+    },
+    "kappa_por_classe_ic95": {
+      "legivel": [
+        0.39418416801292394,
+        0.8336106489184693
+      ],
+      "ilegivel": [
+        0.40978077571669475,
+        0.8379254457050244
+      ],
+      "sem_medidor": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "sem_legados": {
+    "pares": 38,
+    "concordancia": 0.8947368421052632,
+    "kappa_classe": 0.8095238095238096,
+    "kappa_ic95": [
+      0.6132315521628499,
+      0.953995157384988
+    ],
+    "kappa_por_classe": {
+      "legivel": 0.7894736842105263,
+      "ilegivel": 0.7917808219178083,
+      "sem_medidor": 1.0
+    },
+    "kappa_por_classe_ic95": {
+      "legivel": [
+        0.5789473684210527,
+        0.9473684210526316
+      ],
+      "ilegivel": [
+        0.5869565217391305,
+        0.9473684210526316
+      ],
+      "sem_medidor": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "legados": {
+    "pares": 12,
+    "discordancias": 5,
+    "discordancias_total": 9
+  }
+}

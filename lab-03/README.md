@@ -64,6 +64,8 @@ Avaliação no lote de teste inédito de campo (`neoenergia_amr_v2`, `n = 376` r
 
 **Leitura dos resultados:** sob escassez de dados supervisionados de campo, a arquitetura compacta baseada em **CTC** (`CRNNDigitos`, 441.931 parâmetros; e `PP-OCRv6_tiny`, 1,1M parâmetros em ONNX DirectML) superou amplamente o modelo autoregressivo (`TrOCR-small`, 62M), mantendo o `TrOCR` apenas como fallback pontual com `num_beams=1`.
 
+**Ressalva:** o leitor de produção (`PP-OCRv6_tiny_rec`) tem *exact match* de 27,1%, cerca de metade do `CRNNDigitos v2` (52,1%), com *digit-acc* maior (88,9% contra 81,9%). Ele foi escolhido por latência, não por acerto da sequência inteira (ver `ARQUITETURA.md` §5).
+
 ### 3.1 Classificadores auxiliares (`scene_medidor`, `scene_legivel`, `visor_cls`)
 
 Métricas medidas nos conjuntos de validação e teste (`docs/2026-10-08_cena_det_e_retest_amarelo.md`):
@@ -102,6 +104,7 @@ Os dois rotuladores humanos (`mikael` e `colega`) rotularam, sem ver o rótulo d
 - **Discordâncias:** 9/50 (18%). Em **7** delas o `colega` marcou `legivel` e o `mikael` marcou `ilegivel`; nas outras **2** o inverso. A discordância é concentrada (um rotulador mais leniente), não aleatória; 5 caem no lote `220526_0408`, 3 no `200526_0352` e 1 no `030726_0121`.
 - **Leitura:** 16 pares tiveram os dois como `legivel`; em **15** os dois transcreveram e **as 15 leituras coincidem**. O par restante é o rótulo antigo do lote `valid`, sem dígitos transcritos.
 - **Independência dos rótulos:** em **12 dos 50 pares** o rótulo do `mikael` vem da triagem antiga em pastas (`observacao = pasta=...`), anterior às regras 5 e 6 do esquema, e não de uma rotulagem nova às cegas. Esses 12 pares concentram **5 das 9 discordâncias**. O kappa de 0,660 mistura, portanto, rótulos às cegas com rótulos legados; para uma medida limpa, esses 12 pares precisam ser re-rotulados com o esquema atual.
+- **Sensibilidade sem os 12 pares legados** (`scripts/kappa_sem_legados.py`, saída em `reports/kappa_sem_legados.json`): n = **38**, concordância **0,895**, kappa geral **0,810** (IC 95% [0,61; 0,95]), `legivel` 0,789 ([0,58; 0,95]) e `ilegivel` 0,792 ([0,59; 0,95]). Isto **não substitui** o resultado de 50 pares: 5 das 9 discordâncias estavam nos pares legados, então excluí-los favorece o número, e 38 pares ficam abaixo dos 50 exigidos. **Os 12 pares não foram re-rotulados por falta de tempo**; está declarado como limitação (§7).
 - **Decisão:** no valor pontual todas as classes ficaram **≥ 0,6** (as duas críticas por pouco: `legivel` 0,629 e `ilegivel` 0,638), mas com 50 pares o intervalo é largo: IC 95% por bootstrap do kappa geral **[0,44; 0,85]**, `legivel` **[0,39; 0,83]** e `ilegivel` **[0,41; 0,84]** (`bootstrap_kappa_ic`, 5.000 reamostragens, semente 0). O limite inferior fica abaixo de 0,6, então **a amostra não prova que o esquema está estável**; ela apenas não o reprova. Mantivemos as regras 5 e 6 e registramos que dispensar nova revisão exige mais pares. O kappa humano × humano (0,660) é maior que o humano × LLM (0,324), em amostras diferentes; é compatível com a leitura de que o desacordo do Lab 2 vinha em boa parte da leniência do modelo.
 
 ### 4.2 Humano × LLM (medição do Lab 2, mantida como diagnóstico)
@@ -190,6 +193,6 @@ procedimento e ressalvas em [`docs/2026-12-13_triagem_amostra_humana.md`](../doc
 
 ## 7. Limitações honestas finais
 
-1. **Dupla rotulagem humano × humano (concluída em 2026-12-13):** 50 pares rotulados às cegas; kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000). Limitações restantes: a amostra de 50 pares é pequena (IC 95% do kappa geral [0,44; 0,85]), 12 dos pares usam rótulo legado do `mikael` (§4.1) e o segundo rotulador está registrado com o placeholder `colega`; o número deve ser lido como evidência de que a definição é operacionalizável, não como estimativa precisa.
+1. **Dupla rotulagem humano × humano (concluída em 2026-12-13):** 50 pares rotulados às cegas; kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000). Limitações restantes: a amostra de 50 pares é pequena (IC 95% do kappa geral [0,44; 0,85]), 12 dos pares usam rótulo legado do `mikael` e **não foram re-rotulados por falta de tempo** (§4.1; sem eles, n = 38, kappa 0,810, IC 95% [0,61; 0,95]) e o segundo rotulador está registrado com o placeholder `colega`; o número deve ser lido como evidência de que a definição é operacionalizável, não como estimativa precisa.
 2. **Cauda de latência (`p90 = 18,67 s`) no `/predict`:** embora `p50` fique em **3,39 s** no benchmark `n=100` (`MLOps_av2`), casos que acionam fallback do `TrOCR` em CPU ainda elevam o `p90` bem acima da meta de 2 s.
 3. **Treinamento dedicado do detector para `display` vs `serial`:** ainda depende de futura base anotada de caixas (~300–500 imagens) para substituir a heurística espacial em casos extremos.
