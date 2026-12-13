@@ -71,12 +71,17 @@ def _cmd_rotulos_plano(args: argparse.Namespace) -> None:
     print(f"{len(rows)} fotos, {sum(r['dupla'] == '1' for r in rows)} em dupla -> {PLANO}")
 
 
-def _cmd_rotulos_kappa(_: argparse.Namespace) -> None:
+def _cmd_rotulos_kappa(args: argparse.Namespace) -> None:
     import json
+    from pathlib import Path
 
     from .rotulos import merge_and_kappa
 
-    print(json.dumps(merge_and_kappa(), ensure_ascii=False, indent=2))
+    rep = merge_and_kappa(Path(args.dir), Path(args.out_dir) if args.out_dir else None)
+    texto = json.dumps(rep, ensure_ascii=False, indent=2)
+    if args.json_out:
+        Path(args.json_out).write_text(texto, encoding="utf-8")
+    print(texto)
 
 
 def _cmd_calibrate_crnn(args: argparse.Namespace) -> None:
@@ -249,13 +254,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("rotulos-plano", help="plano de rotulagem do Lab 2: 300 fotos por lote, 50 em dupla às cegas")
     p.add_argument("--raters", default="R1,R2,R3,R4,R5", help="nomes dos rotuladores, separados por vírgula")
-    p.add_argument("--fotos-dir", default=os.environ.get("LEITURISTA_FOTOS_DIR", str(paths.CAMPO_DIR)))
+    p.add_argument("--fotos-dir", default=str(paths.fotos_dir()))
     p.add_argument("--n", type=int, default=300)
     p.add_argument("--n-dupla", type=int, default=50)
     p.add_argument("--seed", type=int, default=42)
     p.set_defaults(func=_cmd_rotulos_plano)
 
     p = sub.add_parser("rotulos-kappa", help="une as planilhas de rotulagem e calcula kappa de Cohen por classe")
+    p.add_argument("--dir", default=str(paths.ROOT / "lab-02" / "rotulos"),
+                   help="pasta com plano.csv e rotulos_<rotulador>.csv")
+    p.add_argument("--out-dir", default=None,
+                   help="onde gravar rotulos_consolidado.csv e rotulos_concordancia.csv (default: --dir)")
+    p.add_argument("--json-out", default=None, help="também grava o relatório JSON neste caminho")
     p.set_defaults(func=_cmd_rotulos_kappa)
 
     p = sub.add_parser("calibrate-crnn", help="E1/E2: temperature scaling (no valid), ECE e cobertura x risco (no teste)")

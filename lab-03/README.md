@@ -79,6 +79,31 @@ Métricas medidas nos conjuntos de validação e teste (`docs/2026-10-08_cena_de
 
 O diretório [`rotulos/`](rotulos/) contém o esquema atualizado ([`rotulos/esquema.md`](rotulos/esquema.md)), o plano estratificado ([`rotulos/plano.csv`](rotulos/plano.csv)) e **5.622 fotos rotuladas** ([`rotulos/rotulos.csv`](rotulos/rotulos.csv)), além da consolidação de cena em `data/medidorseparados_labels.csv` (**3.063 fotos**: `medidor` 610, `medidoruim` 2.187, `ntem` 266).
 
+### 4.1 Dupla humana às cegas (C3 do enunciado — executada em 2026-12-13)
+
+Os dois rotuladores humanos (`mikael` e `colega`) rotularam, sem ver o rótulo do outro, **50 fotos em dupla** sorteadas no `plano.csv` (300 fotos estratificadas nos 4 lotes; cada pessoa recebeu 174/176 fotos, com 50 em comum). Cálculo por `leiturista rotulos-kappa`; saída em [`reports/kappa_humano_humano.json`](../reports/kappa_humano_humano.json) e pares em [`rotulos/rotulos_concordancia.csv`](rotulos/rotulos_concordancia.csv):
+
+| Escopo | Concordância bruta | Kappa de Cohen |
+|---|---:|---:|
+| **Geral (3 classes, n = 50 pares)** | **0,820** (41/50) | **0,660** |
+| `legivel` (um contra todos) | — | 0,629 |
+| `ilegivel` (um contra todos) | — | 0,638 |
+| `sem_medidor` (um contra todos) | — | 1,000 |
+
+**Matriz de confusão (linha = `rotulador_1`, coluna = `rotulador_2`):**
+
+| | `legivel` | `ilegivel` | `sem_medidor` |
+|---|---:|---:|---:|
+| `legivel` | **16** | 3 | 0 |
+| `ilegivel` | 6 | **23** | 0 |
+| `sem_medidor` | 0 | 0 | **2** |
+
+- **Discordâncias:** 9/50 (18%). Em **7** delas o `colega` marcou `legivel` e o `mikael` marcou `ilegivel`; nas outras **2** o inverso. A discordância é concentrada (um rotulador mais leniente), não aleatória; 5 caem no lote `220526_0408`, 3 no `200526_0352` e 1 no `030726_0121`.
+- **Leitura:** 16 pares tiveram os dois como `legivel`; em **15** os dois transcreveram e **as 15 leituras coincidem**. O par restante é o rótulo antigo do lote `valid`, sem dígitos transcritos.
+- **Decisão:** todas as classes ficaram **≥ 0,6** (as duas críticas por pouco: `legivel` 0,629 e `ilegivel` 0,638), então **não foi necessária nova revisão do esquema**. O kappa humano × humano (0,660) é cerca do dobro do humano × LLM (0,324), embora em amostras diferentes; isso confirma que o desacordo do Lab 2 era majoritariamente **leniência do modelo**, não ambiguidade entre pessoas. As regras 5 e 6 permanecem.
+
+### 4.2 Humano × LLM (medição do Lab 2, mantida como diagnóstico)
+
 Em **688 fotos em comum** rotuladas às cegas por **humano (Mikael)** e **modelo local (Llama-3.2-Vision 11B)**:
 
 | Escopo | Concordância bruta | Kappa de Cohen |
@@ -88,7 +113,7 @@ Em **688 fotos em comum** rotuladas às cegas por **humano (Mikael)** e **modelo
 | `ilegivel` (um contra todos) | — | 0,239 |
 | `sem_medidor` (um contra todos) | — | **0,778** |
 
-**Leitura e estado honesto:** o kappa < 0,6 em `legivel`/`ilegivel` evidenciou leniência do LLM (276 discordâncias em que o modelo marcou `legivel` e o humano marcou `ilegivel`) e originou as regras 5 e 6 do `esquema.md`. A dupla humano × humano prevista em `plano.csv` (300 fotos estratificadas, 50 pares em dupla com transcrição de dígitos) encontra-se pronta para execução no `app/rotular.py`.
+**Leitura:** o kappa < 0,6 em `legivel`/`ilegivel` no Lab 2 evidenciou leniência do LLM (276 discordâncias em que o modelo marcou `legivel` e o humano marcou `ilegivel`) e originou as regras 5 e 6 do `esquema.md`. A dupla humana executada em 2026-12-13 (§4.1) mostrou que, entre humanos, a concordância é bem maior. O comando `leiturista rotulos-kappa` foi corrigido em 2026-12-13 (antes quebrava em `rotulos_uniao.csv` e sobrescreveria o `rotulos.csv` da entrega) e agora grava `rotulos_consolidado.csv` e `rotulos_concordancia.csv` sem destruir os arquivos existentes; procedimento em `docs/2026-12-13_rotulagem_dupla_humano_kappa.md`.
 
 ---
 
@@ -134,6 +159,6 @@ Com `src/leiturista/ocorrencias.py` (**62 códigos**), fotos de impedimento (com
 
 ## 7. Limitações honestas finais
 
-1. **Dupla rotulagem humano × humano:** o `plano.csv` de 300 fotos (50 em dupla) segue preparado em `rotulos/`, e a nova rotulagem humana permitirá remedir o kappa após a revisão do esquema.
+1. **Dupla rotulagem humano × humano (concluída em 2026-12-13):** 50 pares rotulados às cegas; kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000), sem necessidade de nova revisão do esquema. Limitação restante: a amostra de 50 pares é pequena e o segundo rotulador está registrado com o placeholder `colega`; o número deve ser lido como evidência de que a definição é operacionalizável, não como estimativa precisa.
 2. **Cauda de latência (`p90 = 18,67 s`) no `/predict`:** embora `p50` fique em **3,39 s** no benchmark `n=100` (`MLOps_av2`), casos que acionam fallback do `TrOCR` em CPU ainda elevam o `p90` bem acima da meta de 2 s.
 3. **Treinamento dedicado do detector para `display` vs `serial`:** ainda depende de futura base anotada de caixas (~300–500 imagens) para substituir a heurística espacial em casos extremos.

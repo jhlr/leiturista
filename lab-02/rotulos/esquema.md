@@ -32,8 +32,10 @@ Regras de desempate (valem para os dois rotuladores):
 
 `LEITURISTA_FOTOS_DIR=<pasta das fotos> streamlit run app/rotular.py` (cada integrante vê só o seu bloco;
 os 50 pares em dupla são sorteados em `lab-02/rotulos/plano.csv`, com rotuladores diferentes e sem ver o rótulo do outro).
-Depois: `leiturista rotulos-kappa` une as planilhas e calcula o kappa de Cohen por classe. Kappa < 0,6 em alguma
-classe obriga a reescrever a definição e registrar a mudança no `README.md`.
+Depois: `leiturista rotulos-kappa` une as planilhas e calcula o kappa de Cohen por classe. Ele grava
+`rotulos_consolidado.csv` e `rotulos_concordancia.csv` (pares + discordâncias) e **não sobrescreve** o
+`rotulos.csv` da entrega. Kappa < 0,6 em alguma classe obriga a reescrever a definição e registrar a mudança no
+`README.md`. Passo a passo em `docs/2026-12-13_rotulagem_dupla_humano_kappa.md`.
 
 
 ## Fontes e arquivo final (`rotulos.csv`)
@@ -96,3 +98,11 @@ Regras de desempate acrescentadas:
 
 5. Obstáculo sobre o display, ou display minúsculo na foto: `ilegivel`.
 6. Divergência entre fontes: referência de avaliação = humano; treino/triagem = união.
+
+## Atualização de 2026-12-13 (fechamento no Lab 3)
+
+A dupla **humano × humano** foi executada em **50 pares às cegas** (`mikael` × `colega`): concordância bruta **0,820**,
+kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000). Como todas as classes ficaram ≥ 0,6,
+**não houve nova revisão do esquema**; o resultado confirma que o desacordo humano × LLM (kappa 0,324) era majoritariamente
+leniência do modelo, não ambiguidade da definição. Saída em `reports/kappa_humano_humano.json` e detalhes em
+`lab-03/README.md` §4.1.

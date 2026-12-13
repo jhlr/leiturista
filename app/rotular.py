@@ -1,21 +1,21 @@
 """App de rotulagem do Lab 2 (item C). Cada integrante rotula SÓ o seu bloco (às cegas: não vê o rótulo do outro).
 
-    LEITURISTA_FOTOS_DIR=data/distribuidora_campo streamlit run app/rotular.py
+    LEITURISTA_FOTOS_DIR=data/FotosNeoenergia streamlit run app/rotular.py
 
 Grava `lab-02/rotulos/rotulos_<nome>.csv` (nome_arquivo, lote, rotulador, classe, leitura, observacao) a cada foto.
 O recorte sugerido do display (data/rotulos_crops/, gerado por scripts/preparar_rotulagem.py) é só um auxílio:
 o rótulo vale para a FOTO inteira.
 """
 import csv
-import os
 from pathlib import Path
 
 import streamlit as st
 from PIL import Image
 
+from leiturista import paths
 from leiturista.rotulos import CLASSES, PLANO, ROTULOS_DIR
 
-FOTOS = Path(os.environ.get("LEITURISTA_FOTOS_DIR", "data/distribuidora_campo"))
+FOTOS = paths.fotos_dir()
 CROPS = Path("data/rotulos_crops")
 FIELDS = ["nome_arquivo", "lote", "rotulador", "classe", "leitura", "observacao"]
 
@@ -28,12 +28,16 @@ if not nome:
     st.stop()
 
 meu = [r for r in plano if nome in (r["rotulador_1"], r["rotulador_2"])]
+meus_arquivos = {r["nome_arquivo"] for r in meu}
 arq = ROTULOS_DIR / f"rotulos_{nome}.csv"
 feitos: dict[str, dict[str, str]] = {}
 if arq.exists():
-    feitos = {r["nome_arquivo"]: r for r in csv.DictReader(open(arq, encoding="utf-8"))}
+    # a planilha pode ter milhares de rótulos de outras amostras (ex.: rotulos_mikael.csv com 3.063);
+    # conta só as fotos deste plano, senão o progresso passa de 100%.
+    feitos = {r["nome_arquivo"]: r for r in csv.DictReader(open(arq, encoding="utf-8"))
+              if r.get("nome_arquivo") in meus_arquivos}
 pend = [r for r in meu if r["nome_arquivo"] not in feitos]
-st.sidebar.progress(len(feitos) / max(len(meu), 1), text=f"{len(feitos)}/{len(meu)} rotuladas")
+st.sidebar.progress(min(len(feitos), len(meu)) / max(len(meu), 1), text=f"{len(feitos)}/{len(meu)} rotuladas")
 with st.sidebar.expander("Esquema (resumo)"):
     st.markdown("- **legivel**: dá para ler os dígitos do display (digite-os)\n- **ilegivel**: há medidor, mas o display não "
                 "dá para ler (borrado, reflexo, escuro, longe, coberto)\n- **sem_medidor**: não há medidor na foto\n\n"

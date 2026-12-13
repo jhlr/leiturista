@@ -34,8 +34,10 @@ Regras de desempate (valem para os dois rotuladores):
 
 `LEITURISTA_FOTOS_DIR=<pasta das fotos> streamlit run app/rotular.py` (cada integrante vê só o seu bloco;
 os 50 pares em dupla são sorteados em `lab-03/rotulos/plano.csv`, com rotuladores diferentes e sem ver o rótulo do outro).
-Depois: `leiturista rotulos-kappa` une as planilhas e calcula o kappa de Cohen por classe. Kappa < 0,6 em alguma
-classe obriga a reescrever a definição e registrar a mudança no `README.md`.
+Depois: `leiturista rotulos-kappa` une as planilhas e calcula o kappa de Cohen por classe. Ele grava
+`rotulos_consolidado.csv` e `rotulos_concordancia.csv` (pares + discordâncias) e **não sobrescreve** o
+`rotulos.csv` da entrega. Kappa < 0,6 em alguma classe obriga a reescrever a definição e registrar a mudança no
+`README.md`. Passo a passo em `docs/2026-12-13_rotulagem_dupla_humano_kappa.md`.
 
 ## Fontes e arquivo final (`rotulos.csv`)
 
@@ -54,18 +56,41 @@ Colunas de `rotulos.csv`: `nome_arquivo, lote, split, rotulador, classe, classe_
 3. `leitura` só é preenchida quando `classe = legivel`, copiada da digitação do leiturista (`leitura_origem = digitada_leiturista`).
 4. `split` por lote: treino `200526_0352` e `210526_0335`, valid `220526_0408`, teste `030726_0121`.
 
-## Concordância medida às cegas (kappa de Cohen — 688 fotos em dupla)
+## Concordância medida às cegas (kappa de Cohen)
+
+### Dupla humana (C3 do enunciado — executada em 2026-12-13)
+
+Dois rotuladores humanos (`mikael` e `colega`) rotularam, sem ver o rótulo do outro, **50 fotos em dupla** sorteadas no [`plano.csv`](plano.csv) (300 fotos estratificadas nos 4 lotes). Saída em [`rotulos_concordancia.csv`](rotulos_concordancia.csv) e `reports/kappa_humano_humano.json`:
+
+| Escopo | Concordância bruta | Kappa de Cohen |
+|---|---:|---:|
+| **Geral (3 classes, n = 50)** | **0,820** | **0,660** |
+| `legivel` (um contra todos) | — | 0,629 |
+| `ilegivel` (um contra todos) | — | 0,638 |
+| `sem_medidor` (um contra todos) | — | 1,000 |
+
+Matriz de confusão (linha = `rotulador_1`, coluna = `rotulador_2`):
+
+| | `legivel` | `ilegivel` | `sem_medidor` |
+|---|---:|---:|---:|
+| `legivel` | 16 | 3 | 0 |
+| `ilegivel` | 6 | 23 | 0 |
+| `sem_medidor` | 0 | 0 | 2 |
+
+Das 9 discordâncias, **7** são `colega` = `legivel` / `mikael` = `ilegivel` e **2** o inverso. Nos 16 pares em que os dois marcaram `legivel`, 15 tiveram leitura transcrita pelos dois e **as 15 coincidem** (o par restante é o rótulo antigo do lote `valid`, sem dígitos). Todas as classes ficaram **≥ 0,6**, então **o esquema não precisou de nova revisão**; as regras 5 e 6 permanecem.
+
+### Humano × LLM (diagnóstico do Lab 2)
 
 Segunda rotuladora: o Llama-3.2-Vision 11B local, em **688 fotos** em comum com o rotulador humano (Mikael), todas do lote `220526_0408`, ambas as fontes sem ver o rótulo da outra. Concordância bruta: **0,562**.
 
-| Classe (um contra todos) | Kappa de Cohen |
-|---|---|
+| Escopo | Kappa de Cohen |
+|---|---:|
 | Geral (3 classes) | 0,324 |
 | `legivel` | 0,285 |
 | `ilegivel` | 0,239 |
 | `sem_medidor` | 0,778 |
 
-`legivel` e `ilegivel` ficaram abaixo de 0,6, motivando a inclusão das regras 5 e 6 acima. Em 276 das 688 fotos o modelo marcou `legivel` e o humano marcou `ilegivel` (o oposto ocorreu em apenas 1 foto). **Estado honesto na entrega final (Lab 3):** o arquivo [`plano.csv`](plano.csv) com 300 fotos estratificadas nos 4 lotes (50 em dupla) e o app `app/rotular.py` permanecem prontos, mas a dupla humano × humano em 50 fotos com transcrição manual da leitura segue pendente de anotação por um segundo rotulador humano.
+`legivel` e `ilegivel` ficaram abaixo de 0,6, motivando a inclusão das regras 5 e 6 acima. Em 276 das 688 fotos o modelo marcou `legivel` e o humano marcou `ilegivel` (o oposto ocorreu em apenas 1 foto). A dupla humana executada em 2026-12-13 obteve kappa geral 0,660 (todas as classes ≥ 0,6), confirmando que o desacordo era majoritariamente leniência do modelo, não ambiguidade da definição.
 
 ## Evolução dos conjuntos pós-Lab 2 (Versão Final)
 

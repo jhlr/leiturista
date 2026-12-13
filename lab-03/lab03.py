@@ -36,7 +36,7 @@ from leiturista.inference import (
 )
 from leiturista.models import resolve_device
 from leiturista.ocorrencias import CATALOGO_NOTAS, avaliar_coerencia
-from leiturista.rotulos import CLASSES, cohen_kappa
+from leiturista.rotulos import CLASSES, cohen_kappa, merge_and_kappa
 from leiturista.sanity import count_params, shape_table
 
 print("ROOT:", ROOT)
@@ -112,19 +112,34 @@ medidor_sep_csv = paths.DATA_DIR / "medidorseparados_labels.csv"
 todas = list(csv.DictReader(open(rotulos_csv, encoding="utf-8")))
 plano = list(csv.DictReader(open(plano_csv, encoding="utf-8")))
 sep_df = pd.read_csv(medidor_sep_csv, sep=";")
+rel = merge_and_kappa(ROOT / "lab-03" / "rotulos")
 
 print(f"rotulos.csv: {len(todas)} fotos | por split: "
       f"{ {s: sum(r['split'] == s for r in todas) for s in ('train', 'valid', 'test')} }")
-print(f"plano.csv: {len(plano)} entradas previstas para dupla humana ({len({r.get('nome_arquivo') for r in plano})} fotos únicas)")
+print(f"plano.csv: {len(plano)} fotos ({rel['plano_dupla']} em dupla) | rotuladores: {rel['rotuladores']}")
 print(f"medidorseparados_labels.csv: {len(sep_df)} fotos | visível={int(sep_df['llm_meter_visible'].sum())} | legível={int(sep_df['llm_display_readable'].sum())}")
 
 par = [r for r in todas if r["classe_humano"] and r["classe_llm"]]
 a, b = [r["classe_humano"] for r in par], [r["classe_llm"] for r in par]
-print(f"\nDupla às cegas (humano Mikael × Llama-3.2-Vision 11B): {len(par)} fotos em comum")
+print(f"\nC3a — humano Mikael × Llama-3.2-Vision 11B (rótulos independentes): {len(par)} fotos em comum")
 print(f"Concordância bruta: {sum(x == y for x, y in zip(a, b)) / len(par):.3f} | Kappa de Cohen geral: {cohen_kappa(a, b):.3f}")
 for c in CLASSES:
     k_c = cohen_kappa([str(x == c) for x in a], [str(y == c) for y in b])
     print(f"  kappa {c:<12}: {k_c:.3f}")
+
+print(f"\nC3b — dupla humana às cegas (Mikael × colega): {rel['pares']} pares")
+print(f"Rotuladas: {rel['rotuladas']} fotos | por rotulador: {rel['rotuladas_por_rotulador']} | faltando: {rel['faltando_por_rotulador']}")
+print(f"Concordância bruta: {rel['concordancia']:.3f} | Kappa de Cohen geral: {rel['kappa_classe']:.3f}")
+for c in CLASSES:
+    print(f"  kappa {c:<12}: {rel['kappa_por_classe'][c]:.3f}")
+print(f"Leitura igual: {rel['leitura_iguais']}/{rel['leitura_pares']} pares legíveis "
+      f"({rel['leitura_iguais_preenchidos']}/{rel['leitura_pares_preenchidos']} quando os dois transcreveram)")
+print("Matriz de confusão (linha = rotulador_1, coluna = rotulador_2):")
+for c1 in CLASSES:
+    print(f"  {c1:<12}: " + " | ".join(f"{c2}={rel['matriz_confusao'][c1][c2]:>2}" for c2 in CLASSES))
+print(f"Discordâncias ({len(rel['discordancias'])}):")
+for d in rel["discordancias"]:
+    print(f"  {d['nome_arquivo']} -> {d['rotulador_1']}={d['classe_1']} | {d['rotulador_2']}={d['classe_2']}")
 
 # %% [markdown]
 # ## 4. Sanidade da Heurística de Extração (`inference.py`) e Coerência de Ocorrências (`ocorrencias.py`)

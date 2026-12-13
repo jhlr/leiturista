@@ -1,0 +1,145 @@
+{
+  "plano": 300,
+  "plano_dupla": 50,
+  "rotuladores": [
+    "mikael",
+    "colega"
+  ],
+  "rotuladas_por_rotulador": {
+    "mikael": 174,
+    "colega": 176
+  },
+  "faltando_por_rotulador": {
+    "mikael": 0,
+    "colega": 0
+  },
+  "fotos_com_algum_rotulo": 300,
+  "rotuladas": 300,
+  "pares": 50,
+  "concordancia": 0.82,
+  "kappa_classe": 0.66012084592145,
+  "kappa_por_classe": {
+    "legivel": 0.629324546952224,
+    "ilegivel": 0.6376811594202898,
+    "sem_medidor": 1.0
+  },
+  "leitura_igual_na_dupla": 0.9375,
+  "leitura_pares": 16,
+  "leitura_iguais": 15,
+  "leitura_pares_preenchidos": 15,
+  "leitura_iguais_preenchidos": 15,
+  "leitura_igual_preenchida": 1.0,
+  "matriz_confusao": {
+    "legivel": {
+      "legivel": 16,
+      "ilegivel": 3,
+      "sem_medidor": 0
+    },
+    "ilegivel": {
+      "legivel": 6,
+      "ilegivel": 23,
+      "sem_medidor": 0
+    },
+    "sem_medidor": {
+      "legivel": 0,
+      "ilegivel": 0,
+      "sem_medidor": 2
+    }
+  },
+  "discordancias": [
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_220526_0408_20000000008852979419_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_220526_0408",
+      "rotulador_1": "mikael",
+      "classe_1": "ilegivel",
+      "leitura_1": "",
+      "rotulador_2": "colega",
+      "classe_2": "legivel",
+      "leitura_2": "21676"
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_220526_0408_20000000006402981041_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_220526_0408",
+      "rotulador_1": "mikael",
+      "classe_1": "ilegivel",
+      "leitura_1": "",
+      "rotulador_2": "colega",
+      "classe_2": "legivel",
+      "leitura_2": "03017"
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_220526_0408_20000000017803000010_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_220526_0408",
+      "rotulador_1": "colega",
+      "classe_1": "legivel",
+      "leitura_1": "36083",
+      "rotulador_2": "mikael",
+      "classe_2": "ilegivel",
+      "leitura_2": ""
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_200526_0352_20000000006702968892_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_200526_0352",
+      "rotulador_1": "colega",
+      "classe_1": "ilegivel",
+      "leitura_1": "",
+      "rotulador_2": "mikael",
+      "classe_2": "legivel",
+      "leitura_2": "02950"
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_200526_0352_20000000013902958857_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_200526_0352",
+      "rotulador_1": "mikael",
+      "classe_1": "ilegivel",
+      "leitura_1": "",
+      "rotulador_2": "colega",
+      "classe_2": "legivel",
+      "leitura_2": "105764"
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_200526_0352_20000000015452966627_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_200526_0352",
+      "rotulador_1": "colega",
+      "classe_1": "ilegivel",
+      "leitura_1": "",
+      "rotulador_2": "mikael",
+      "classe_2": "legivel",
+      "leitura_2": "03288"
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_220526_0408_20000000004753005143_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_220526_0408",
+      "rotulador_1": "colega",
+      "classe_1": "legivel",
+      "leitura_1": "021246",
+      "rotulador_2": "mikael",
+      "classe_2": "ilegivel",
+      "leitura_2": ""
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_220526_0408_20000000019402969933_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_220526_0408",
+      "rotulador_1": "colega",
+      "classe_1": "legivel",
+      "leitura_1": "043969",
+      "rotulador_2": "mikael",
+      "classe_2": "ilegivel",
+      "leitura_2": ""
+    },
+    {
+      "nome_arquivo": "PSP_EXTRATLEITIMPL_030726_0121_20000000009302976979_000.jpg",
+      "lote": "PSP_EXTRATLEITIMPL_030726_0121",
+      "rotulador_1": "mikael",
+      "classe_1": "ilegivel",
+      "leitura_1": "",
+      "rotulador_2": "colega",
+      "classe_2": "legivel",
+      "leitura_2": "48011"
+    }
+  ],
+  "saidas": {
+    "rotulos_consolidado.csv": "lab-03\\rotulos\\rotulos_consolidado.csv",
+    "rotulos_concordancia.csv": "lab-03\\rotulos\\rotulos_concordancia.csv"
+  }
+}

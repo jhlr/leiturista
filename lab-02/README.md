@@ -25,10 +25,11 @@ contra uma decisão real, e a rotulagem humana (item C) depende do grupo (ver §
 
 - **C1:** [`rotulos/esquema.md`](rotulos/esquema.md): classes `legivel`/`ilegivel`/`sem_medidor`, `leitura` transcrita
   quando legível, regras de desempate e 2 exemplos-limite por classe.
-- **C2/C3 (estado honesto):** o plano está pronto (300 fotos, 75 por lote; 50 em dupla às cegas, rotuladores diferentes,
-  `rotulos/plano.csv`), o app de rotulagem roda (`streamlit run app/rotular.py`, cada integrante vê só o seu bloco) e o
-  kappa é calculado por `leiturista rotulos-kappa`. **O plano de 300 fotos por 4 lotes não foi cumprido**, mas há duas fontes
-  de rótulo de classe que o grupo passou a usar:
+- **C2/C3 (estado no fechamento do Lab 2, atualizado em 2026-12-13):** o plano está em `rotulos/plano.csv` (300 fotos,
+  75 por lote; 50 em dupla às cegas, rotuladores diferentes), o app de rotulagem roda (`streamlit run app/rotular.py`,
+  cada integrante vê só o seu bloco) e o kappa é calculado por `leiturista rotulos-kappa`. **No fechamento do Lab 2, o plano
+  de 300 fotos por 4 lotes ainda não havia sido executado**; ele foi concluído em 2026-12-13, no contexto do Lab 3
+  (ver atualização ao fim desta seção). Até então, havia duas fontes de rótulo de classe que o grupo passou a usar:
   1. **Humano (Mikael):** 3.063 fotos de **um só lote** (`220526_0408`), triadas em pastas e convertidas ao esquema
      (`medidor`→`legivel` 610, `medidoruim`→`ilegivel` 2.187, `ntem`→`sem_medidor` 266), em
      [`rotulos/rotulos_mikael.csv`](rotulos/rotulos_mikael.csv). Um rotulador, **sem leitura transcrita e sem dupla**.
@@ -56,8 +57,12 @@ contra uma decisão real, e a rotulagem humana (item C) depende do grupo (ver §
     trincado, display minúsculo, reflexo; o modelo foi leniente), 2 borderline e 5 parecem legíveis (o humano foi mais
     rígido, ou só em resolução cheia os dígitos exigiriam chute). **Os erros vão nos dois sentidos**, e a amostra pequena não
     permite dizer qual pesa mais. `sem_medidor` tem concordância boa (0,78). Cálculo: `leiturista.rotulos.cohen_kappa`, mesma
-    função do `leiturista rotulos-kappa`. **Não feito por falta de tempo:** a dupla humano × humano em 50 fotos (o que o
-    enunciado pede em C3 e o que decidiria o desacordo acima); o app de rotulagem e o `plano.csv` estão prontos para isso.
+    função do `leiturista rotulos-kappa`.
+    **Atualização de 2026-12-13 (fechamento no Lab 3):** a dupla **humano × humano** foi executada em **50 pares às cegas**
+    (`mikael` × `colega`): concordância bruta **0,820** e kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638,
+    `sem_medidor` 1,000), todas as classes ≥ 0,6. Isso confirma que o desacordo do Lab 2 era majoritariamente leniência do
+    LLM, não ambiguidade da definição; não houve nova revisão do esquema. Detalhes em `lab-03/README.md` §4.1 e em
+    `reports/kappa_humano_humano.json`.
   - **Arquivo final:** [`rotulos/rotulos.csv`](rotulos/rotulos.csv) (5.622 fotos; colunas e fontes em `rotulos/esquema.md`). A `leitura` é a digitada pelo leiturista em campo (`Posicao do medidor lida`, 559 das 610 fotos `legivel` do Mikael têm uma), **não conferida na foto**: o L2 abaixo é, por isso, rótulo fraco de leitura, com classe de legibilidade humana.
   - **Regra de união** ([`rotulos/rotulos_uniao.csv`](rotulos/rotulos_uniao.csv), 5.622 fotos): `legivel` se pelo menos uma das
     fontes disser legível. Nas 688 comuns dá 419 legíveis, 222 ilegíveis, 47 sem medidor. Escolha de recall ("vale tentar ler"),
@@ -160,7 +165,7 @@ política de foto ilegível (R6, vermelho), não pela recusa isolada.
 
 ## Limitações honestas
 
-1. **Rótulo humano parcial** (C2/C3): 3.063 fotos de um lote e um rotulador, sem leitura e sem dupla; sem kappa humano × humano. O kappa humano × modelo (≈ 0,32) mostra desacordo de critério nos dois sentidos, com o modelo mais leniente em média. Itens D/E/L seguem com o proxy fraco de recortes.
+1. **Rótulo humano parcial** (C2/C3): no fechamento do Lab 2, 3.063 fotos de um lote e um rotulador, sem leitura e sem dupla. A dupla humana foi concluída em 2026-12-13 (50 pares; kappa geral **0,660**; `legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000), removendo essa limitação; o kappa humano × modelo (≈ 0,32) permanece como diagnóstico de leniência do LLM. Itens D/E/L seguem com o proxy fraco de recortes.
 2. **Detector e classificador de visor** (auxiliares ao bloco) foram treinados com split aleatório por foto; não alteram o bloco
    do lab, mas sua avaliação não segue a regra por lote.
 3. **Limiar de detector calibrado em valid+test juntos** (vazamento leve, documentado em `docs/2026-10-08_cena_det_e_retest_amarelo.md`).

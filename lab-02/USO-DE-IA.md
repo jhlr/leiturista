@@ -71,9 +71,12 @@ Os prompts abaixo estão resumidos pela intenção e pelas restrições; não s�
   rotulagem; cálculo de kappa por classe.
 - **Aceito:** `rotulos/plano.csv`, `app/rotular.py`, `leiturista rotulos-kappa`, e depois a conversão das fontes reais de rótulo
   para o esquema (`rotulos/rotulos.csv`, `esquema.md` revisado).
-- **O que ocorreu de fato:** o plano de 300 fotos com dupla humana não foi cumprido por falta de tempo. Entraram duas fontes:
+- **O que ocorreu de fato (Lab 2):** o plano de 300 fotos com dupla humana não foi cumprido por falta de tempo. Entraram duas fontes:
   triagem humana do Mikael (3.063 fotos, um lote, em 3 pastas) e Llama-3.2-Vision 11B local (3.247 fotos), ambos rotulando
   sem ver o rótulo do outro. O C3 foi calculado como humano × modelo (688 fotos, kappa 0,324), declarado assim no README.
+- **Fechamento no Lab 3 (2026-12-13):** a dupla **humano × humano** foi executada em **50 pares às cegas** (`mikael` × `colega`),
+  com concordância **0,820** e kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000). A IA apoiou a
+  correção do comando de kappa e a documentação; **não rotulou nenhuma foto**.
 - **Uso da ferramenta de IA aqui:** conversão das pastas e das colunas `llm_*` para o esquema, cálculo do kappa com a função do
   repositório, auditoria visual de 12 fotos. **Não rotulou nenhuma foto no lugar de humano.** A auditoria visual inicial por
   miniaturas gerou uma hipótese que não se sustentou; o `esquema.md` registra a correção.
