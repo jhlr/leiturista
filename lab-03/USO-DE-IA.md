@@ -32,12 +32,18 @@ Grupo Luminus (Projeto 4). Ferramentas utilizadas na etapa pós-Lab 2 até o enc
 ### 1.6 Consolidação do Lab 3 (`lab-03/`)
 - **Especificação:** consolidar `ARQUITETURA.md`, `lab03.py` / `lab03.ipynb` executados do zero com saídas visíveis, `rotulos/` com esquema atualizado e kappa reportado, `README.md` e `USO-DE-IA.md`.
 - **Aceito:** execução verificada de `lab03.py` e geração de `lab03.ipynb` com saídas reais do ambiente `.venv`, sem fabricação de métricas ou rótulos.
-- **Verificação:** toda métrica citada no `README.md` e na `ARQUITETURA.md` corresponde exatamente às saídas executadas de `lab03.py`, `data/neoenergia_amr_v2/labels.csv`, `lab-03/rotulos/rotulos.csv`, `reports/benchmark_latencia.json`, `reports/drift_resultados.json` e `reports/kappa_humano_humano.json`.
+- **Verificação:** toda métrica citada no `README.md` e na `ARQUITETURA.md` corresponde exatamente às saídas executadas de `lab03.py`, `data/neoenergia_amr_v2/labels.csv`, `lab-03/rotulos/rotulos.csv`, `reports/benchmark_latencia.json`, `reports/drift_resultados.json`, `reports/kappa_humano_humano.json` e `reports/triagem_amostra_humana.json`.
 
 ### 1.7 Rotulagem dupla humano × humano e correção do kappa (C3)
 - **Especificação:** executar a dupla humana às cegas em 50 fotos do plano de 300, corrigir o comando `rotulos-kappa` (que quebrava em `rotulos_uniao.csv` e sobrescreveria `rotulos.csv`) e fechar o C3 no Lab 3.
 - **Aceito:** `merge_and_kappa` não destrutivo (`rotulos_consolidado.csv` + `rotulos_concordancia.csv`), testes em `tests/test_rotulos.py`, 50 pares rotulados por `mikael` e `colega` e kappa geral **0,660** (`legivel` 0,629, `ilegivel` 0,638, `sem_medidor` 1,000). A IA apoiou código e documentação; **os rótulos humanos foram feitos pelas duas pessoas**, sem geração automática.
 - **Descartado:** usar o LLM como segundo rotulador para o C3 (mantido apenas como diagnóstico do Lab 2); preencher rótulos ou kappa de forma sintética.
+
+### 1.8 Auditoria da triagem semáforo nas 50 fotos do C3
+- **Especificação:** rodar o pipeline de produção (`MeterOCR`) nas 50 fotos com leitura humana conferida, aplicar a regra operacional do dashboard e cruzar o bucket automático com o bucket esperado a partir da evidência humana.
+- **Aceito:** `scripts/matriz_triagem_humana.py`, CSV por foto em `data/analise/` (gitignored) e agregado em `reports/triagem_amostra_humana.json`, com método e ressalvas em `docs/2026-12-13_triagem_amostra_humana.md`. Resultado: **0 falso-vermelho**; **9/50 falsos-verdes**; **1/23** verdes com leitura confirmada; **1/15** leituras duplas exatas.
+- **Descartado:** alterar a regra de produção ou o esquema de rótulos nesta rodada; o achado ficou como recomendação (exigir 4–6 dígitos e comparar com a leitura de campo, R4) para reprocessamento.
+- **Verificação:** números conferidos contra o CSV por foto e o JSON agregado; o notebook `lab03.ipynb` lê o JSON e imprime a mesma matriz.
 
 ## 2. Limites impostos pelo grupo ao uso de IA
 

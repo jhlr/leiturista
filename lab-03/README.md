@@ -59,6 +59,7 @@ Avaliação no lote de teste inédito de campo (`neoenergia_amr_v2`, `n = 376` r
 |---|---:|---:|---|
 | `CRNNDigitos` v1 (`crnn_lote_ft.pt`) | 39,9% | `n/d` | Treinado na v1 (1.087 recortes). |
 | **`CRNNDigitos` v2 (`crnn_dist_v2_ft.pt`)** | **52,1%** | **81,9%** | Ganho significativo vs v1 no McNemar pareado ($n=376$, **$b = 59$** só v2 acertou, **$c = 13$** só v1 acertou, **$p < 0,001$**); preserva **50,0%** *exact* na âncora UFPR-AMR (86,2% *digit-acc*). |
+| **`PP-OCRv6_tiny_rec` (produção ONNX)** | **27,1%** *(102/376)* | **88,9%** | Leitor primário em produção (`MeterOCR._rec_recognize`, apenas dígitos). Com `_ocr_to_digits` cai para 25,0% / 86,7% porque letras residuais no recorte viram dígitos extras. |
 | `TrOCR-small` fine-tunado (3 épocas) | 16,8% | `n/d` | Overfitting parcial (62M params em 745 amostras: `eval_loss` 2,00→1,76, mas *exact match* caiu 0,148→0,131). |
 
 **Leitura dos resultados:** sob escassez de dados supervisionados de campo, a arquitetura compacta baseada em **CTC** (`CRNNDigitos`, 441.931 parâmetros; e `PP-OCRv6_tiny`, 1,1M parâmetros em ONNX DirectML) superou amplamente o modelo autoregressivo (`TrOCR-small`, 62M), mantendo o `TrOCR` apenas como fallback pontual com `num_beams=1`.
@@ -130,6 +131,35 @@ Comparação qualitativa validada em `docs/2026-11-17_monitor_gpu_e_otimizacao_h
 | `exemplo_04.png` | `88012` (perdia `'B'→'8'`) | `883012` | `None` | `70744075` |
 
 Com `src/leiturista/ocorrencias.py` (**62 códigos**), fotos de impedimento (como `I100` — local fechado ou `B100` — medidor retirado) sem leitura detectada passam a ser classificadas como **Verde (`impedimento_confirmado`)**, reduzindo falsos alertas na triagem.
+
+### 5.1 Triagem semáforo nas 50 fotos da dupla rotulagem (auditoria de 2026-12-13)
+
+O pipeline de produção (`MeterOCR`) foi rodado nas **50 fotos do C3** e a triagem operacional do
+dashboard (nota + leitura + legibilidade + nitidez ≥ 25 + confiança ≥ 0,80) foi comparada com a
+triagem que a mesma regra produziria a partir da evidência humana (`scripts/matriz_triagem_humana.py`;
+procedimento e ressalvas em [`docs/2026-12-13_triagem_amostra_humana.md`](../docs/2026-12-13_triagem_amostra_humana.md)):
+
+| esperado (humano) \ automático | 🟢 verde | 🟡 amarelo | 🔴 vermelho |
+|---|---:|---:|---:|
+| 🟢 verde | **14** | 4 | 0 |
+| 🟡 amarelo | 4 | **4** | 0 |
+| 🔴 vermelho | 5 | 15 | **4** |
+
+- **Falso-verde: 9/50 (18,0%; IC95 9,8–30,8%)**; **falso-vermelho: 0/50 (0%; IC95 0–7,1%)**. O
+  amarelo é a fila de revisão, então a concordância de bucket (22/50) não é a métrica principal.
+- Dos **23 verdes automáticos**, só **1** tem leitura igual à transcrita pelo humano; 16 divergem
+  (quase sempre truncada, ex.: `118656 → 11855`) e 6 não têm leitura humana. Nas **15 leituras
+  transcritas e concordes pelos dois humanos**, o OCR acertou **1/15** (6,7%).
+- O padrão dos falsos-verdes: 5 são `NA` (3 com os dois humanos em `ilegivel` e OCR de 1–3
+  dígitos; 2 com leitura do `colega` mas OCR de outro número); 4 são `T181`/`T151`, cujo ramo
+  "outra" ignora confiança e nitidez.
+- **Leitura:** a semântica de ocorrência está segura no vermelho (0 falso-vermelho, 2/2
+  `sem_medidor` em vermelho), mas o verde hoje significa "o OCR achou algum número", não "a
+  leitura foi confirmada". A recomendação é exigir 4–6 dígitos e comparar com a leitura de campo
+  (R4 de `baseline_triagem.py`) antes do verde, inclusive no ramo "outra".
+- **Ressalvas:** amostra de 50 fotos (15 leituras duplamente conferidas), **nenhuma nota de
+  impedimento** na amostra, 2 fotos sem metadados de campo (default `NA`) e exact match de 52,1%
+  do `neoenergia_amr_v2` medido em recortes — não é comparável ao ponta a ponta da foto inteira.
 
 ---
 

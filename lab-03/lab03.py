@@ -7,7 +7,8 @@
 # 2. Arquitetura final dos modelos (`CRNNDigitos v2`, `DET2`, `visor_cls.pt`, `scene_medidor.pt`, `scene_legivel.pt`) e hardware (`DirectML` + `ONNX Runtime`).
 # 3. Verificação dos rótulos (`lab-03/rotulos/rotulos.csv`, `medidorseparados_labels.csv` e kappa de Cohen C3).
 # 4. Testes de sanidade da nova heurística de extração (`_ocr_to_digits`, `_classify`, `ELEC_SPEC_RE`) e do módulo de ocorrências (`ocorrencias.py`).
-# 5. Resultados consolidados de benchmark do endpoint `/predict` e monitoramento de Drift (KS + PSI).
+# 5. Triagem semáforo nas 50 fotos da dupla rotulagem humana (falso-verde/falso-vermelho).
+# 6. Resultados consolidados de benchmark do endpoint `/predict` e monitoramento de Drift (KS + PSI).
 
 # %%
 import csv
@@ -179,7 +180,39 @@ for titulo, pred_mock, nota, reg in cenarios:
     print(f"  {titulo:<50} -> bucket={res.bucket:<8} | tipo={res.tipo}")
 
 # %% [markdown]
-# ## 5. Resultados Consolidados Pós-Lab 2 (MLOps Benchmark & Monitoramento de Drift)
+# ## 5. Triagem Semáforo nas 50 Fotos da Dupla Rotulagem (Falso-Verde / Falso-Vermelho)
+#
+# O JSON agregado (sem nomes de arquivo) é gerado por `scripts/matriz_triagem_humana.py`; o
+# procedimento e as ressalvas estão em `docs/2026-12-13_triagem_amostra_humana.md`.
+
+# %%
+triagem_path = ROOT / "reports" / "triagem_amostra_humana.json"
+triagem = json.loads(triagem_path.read_text(encoding="utf-8"))
+mat = triagem["matriz_esperado_x_auto"]
+
+print(f"Fotos: {triagem['n']} | notas: {triagem['n_por_nota']}")
+print(f"Sem metadados de campo (default NA): {triagem['n_sem_meta']} | "
+      f"categorias: {triagem['n_por_categoria_nota']}")
+print(f"Rotuladores: {triagem['rotuladores']['classes']}")
+print("\nMatriz esperado (humano) x automático:")
+print("  " + " " * 12 + " | ".join(f"{c:>8}" for c in mat["colunas"]))
+for nome, linha in zip(mat["linhas"], mat["valores"]):
+    print(f"  {nome:<12}" + " | ".join(f"{v:>8}" for v in linha))
+
+av = triagem["auto_vs_esperado"]
+ic = triagem["intervalos_95"]
+print(f"\nFalso-verde: {av['falsos_verdes']}/{triagem['n']} (IC95 {ic['falso_verde']}) | "
+      f"Falso-vermelho: {av['falsos_vermelhos']}/{triagem['n']} (IC95 {ic['falso_vermelho']}) | "
+      f"Verde perdido: {av['verdes_perdidos']}/{triagem['n']}")
+print(f"Auto verde: {triagem['auto_verde']}")
+print(f"Leitura: {triagem['leitura']}")
+cons = triagem["consenso_estrito"]
+print(f"Consenso estrito: {cons['acertos']}/{cons['n']} ({cons['taxa']:.1%}) | "
+      f"falso-verde {cons['falsos_verdes']}/{cons['n']}")
+print("Sensibilidade por rotulador:", triagem["sensibilidade_rotulador"])
+
+# %% [markdown]
+# ## 6. Resultados Consolidados Pós-Lab 2 (MLOps Benchmark & Monitoramento de Drift)
 
 # %%
 bench_path = ROOT / "reports" / "benchmark_latencia.json"

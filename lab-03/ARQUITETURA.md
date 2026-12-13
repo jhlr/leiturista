@@ -7,6 +7,7 @@
   - **Vermelho:** foto inválida sem justificativa de impedimento (sem medidor em leitura regular, completamente ilegível, ou nota que exige foto com foto ausente).
 - **Unidade:** a foto de um registro operacional (**13.669 registros** nos 4 CSVs `BaseExtracao_*.csv`, **12.340 imagens físicas** em `data/FotosNeoenergia`; volume projetado de 50 a 70 mil fotos/mês).
 - **Quem age:** analista de conferência (via CLI, API BentoML `/predict` ou dashboard operacional `app/monitor.py`). **Erro mais caro:** o **falso-verde** (fatura incorreta). Meta operacional: amarelo < 40% do volume.
+- **Auditoria da triagem (2026-12-13, 50 fotos do C3):** a implementação do dashboard ainda **não compara a leitura com a de campo** no bucket verde: 9/50 falsos-verdes e apenas 1/23 verdes com leitura confirmada. O verde precisa incorporar a checagem R4 (4–6 dígitos + leitura compatível com a de campo) antes de auto-aprovar; ver `docs/2026-12-13_triagem_amostra_humana.md`.
 - **Onde roda (Versão Final):** execução local com aceleração por GPU via **DirectML** (`DmlExecutionProvider` no ONNX Runtime para AMD Radeon Graphics / GPUs Windows sem CUDA e `resolve_device()` em `src/leiturista/models.py`) com fallback automático para CPU. Serviço HTTP em BentoML (`leiturista.service:LeituristaService`) e monitoramento Streamlit (`app/monitor.py`, `app/mlops_app.py`).
 
 ## 2. Sub-tarefas
