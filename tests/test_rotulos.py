@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from leiturista.rotulos import CONCORDANCIA, CONSOLIDADO, merge_and_kappa
+from leiturista.rotulos import CONCORDANCIA, CONSOLIDADO, bootstrap_kappa_ic, cohen_kappa, merge_and_kappa
 
 PLANO = [
     {"nome_arquivo": "a.jpg", "lote": "L", "split": "train", "rotulador_1": "mikael", "rotulador_2": "", "dupla": "0"},
@@ -100,6 +100,26 @@ class MergeKappaTest(unittest.TestCase):
         self.assertEqual(Path(rep["saidas"][CONCORDANCIA]), saida / CONCORDANCIA)
         self.assertTrue((saida / CONCORDANCIA).exists())
         self.assertFalse((self.dir / CONCORDANCIA).exists())
+
+
+class BootstrapKappaTest(unittest.TestCase):
+    A = ["legivel"] * 16 + ["ilegivel"] * 6 + ["ilegivel"] * 23 + ["legivel"] * 3 + ["sem_medidor"] * 2
+    B = ["legivel"] * 16 + ["legivel"] * 6 + ["ilegivel"] * 23 + ["ilegivel"] * 3 + ["sem_medidor"] * 2
+
+    def test_ic_contem_o_kappa_pontual_e_e_reprodutivel(self) -> None:
+        k = cohen_kappa(self.A, self.B)
+        lo, hi = bootstrap_kappa_ic(self.A, self.B, seed=0)
+        self.assertLess(lo, k)
+        self.assertGreater(hi, k)
+        self.assertEqual((lo, hi), bootstrap_kappa_ic(self.A, self.B, seed=0))
+
+    def test_ic_largo_com_50_pares(self) -> None:
+        lo, hi = bootstrap_kappa_ic(self.A, self.B, seed=0)
+        self.assertGreater(hi - lo, 0.25)
+
+    def test_entrada_vazia(self) -> None:
+        lo, hi = bootstrap_kappa_ic([], [])
+        self.assertTrue(lo != lo and hi != hi)  # NaN
 
 
 if __name__ == "__main__":

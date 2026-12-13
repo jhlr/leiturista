@@ -1,5 +1,6 @@
 # Uso de IA generativa neste laboratório (Lab 3 — Versão Final)
 
+Grupo Luminus (Projeto 4). Ferramentas utilizadas na etapa pós-Lab 2 até o encerramento do projeto: **Claude Code** e **Antigravity (Google Deepmind)** em sessão local no repositório `p4`, com leitura/escrita de arquivos e execução verificada de scripts e notebooks no ambiente `.venv`. Método adotado: **desenvolvimento orientado por especificação e evidência reproduzível** — nenhuma métrica, tabela ou comportamento entra no relatório sem saída observada em arquivo JSON/log ou execução direta.
 
 ## 1. Registro por tarefa pós-Lab 2
 
@@ -16,7 +17,7 @@
 ### 1.3 Aceleração GPU DirectML e otimização de latência (`inference.py` / `models.py`)
 - **Especificação:** habilitar GPU integrada AMD Radeon no Windows sem CUDA usando DirectML (`DmlExecutionProvider` no ONNX Runtime e `torch-directml` com fallback seguro em Python 3.14) e eliminar o gargalo do TrOCR em cada recorte.
 - **Aceito:** inversão da prioridade de leitura para `PP-OCRv6 (DirectML) -> TrOCR fallback (greedy num_beams=1)`, ativação padrão de `DET2_ONNX` e `VISOR_CLS` quando presentes em `models/`, e criação de `resolve_device()` em `src/leiturista/models.py`.
-- **Verificação:** latência por foto reduzida para a faixa de ~1,5–2,0 s em lote e confirmada em `docs/2026-11-17_monitor_gpu_e_otimizacao_heuristica_serial.md`.
+- **Verificação:** o registro em `docs/2026-11-17_monitor_gpu_e_otimizacao_heuristica_serial.md` mostra ~1,5–2,0 s por foto em lote local. O benchmark HTTP em `/predict` (`n=100`, `reports/benchmark_latencia.json`) deu `p50` = 3,4 s e `p90` = 18,7 s; são medições diferentes e a segunda é a que vale para o serviço.
 
 ### 1.4 Heurística de leitura vs serial e coerência de ocorrências
 - **Especificação:** impedir que números de série numéricos (7–14 dígitos) fossem eleitos como leitura de consumo (3–6 dígitos), filtrar especificações elétricas (`220V`, `60Hz`), normalizar confusões de OCR (`B->8`, `O->0`, etc.) e integrar as 61 notas de ocorrência do catálogo da distribuidora.
@@ -24,7 +25,7 @@
 - **Descartado:** lógica antiga de `_classify` que exigia letra alfabética para considerar um candidato como `serial` e desempate que escolhia sempre o candidato numérico mais longo.
 
 ### 1.5 Dashboards operacionais e observabilidade MLOps (`monitor.py` e `mlops_app.py`)
-- **Especificação:** construir dashboard de triagem operacional em Streamlit (`app/monitor.py`), separar a página de benchmark/drift MLOps em aplicação independente (`app/mlops_app.py`) com linguagem clara, gráficos boxplot legíveis, benchmark do `/predict` (`n=50`) e monitoramento KS + PSI (`n=100` vs `n=100`).
+- **Especificação:** construir dashboard de triagem operacional em Streamlit (`app/monitor.py`), separar a página de benchmark/drift MLOps em aplicação independente (`app/mlops_app.py`) com linguagem clara, gráficos boxplot legíveis, benchmark do `/predict` (`n=100`) e monitoramento KS + PSI (`n=100` vs `n=100`).
 - **Aceito:** separação limpa entre `app/monitor.py` (triagem operacional) e `app/mlops_app.py` (observabilidade MLOps), publicação do módulo MLOps no repositório dedicado (`MLOps_av2`) e fechamento do ciclo principal no repositório `leiturista`.
 - **Descartado / corrigido:** unificação prematura das duas interfaces em páginas misturadas no mesmo Streamlit; cálculo de PSI com chave ausente (`KeyError: 'contrib'`); texto excessivamente técnico nos cards de KS/PSI.
 
@@ -49,6 +50,7 @@
 | Integrante | Ferramentas | O que pediu | O que aceitou | O que descartou e por quê |
 |---|---|---|---|---|
 | João Rietra (`jhlr`) *(base Lab 2 herdada)* | Claude Code | Ficha, tabela de formas, D1-D3, E1-E2, L1-L4, plano de treino, conversão de rótulos, revisão do esquema | Estrutura da ficha, correção do esqueleto, calibração só no valid, conversão das fontes de rótulo | Congelar CNN no ajuste fino; comparação ingênua de perda inicial; hipóteses refutadas de desacordo |
+| João Rietra (`jhlr`) — Lab 3 | Claude Code | Revisão da entrega do Lab 3 contra o enunciado; correção do prefixo de serial em `_ocr_to_digits`; intervalo de confiança (bootstrap) do kappa; rótulos de drift coerentes com o teste estatístico; ajustes de texto em `README.md` e `USO-DE-IA.md` | Correção do serial com teste que falhava antes (5 falhas) e passa depois; `bootstrap_kappa_ic` com 3 testes; nota sobre 12 pares com rótulo legado; texto de drift e de limitações | Editar à mão as saídas do `lab03.ipynb` (precisa ser reexecutado); estimar falso-verde e acurácia do `PP-OCRv6` sem fotos nem modelos (ficam como pendência em `docs/2026-12-13_revisao_lab03.md`) |
 | Mikael Mulatinho (`mam2`) | Antigravity / Claude Code | Reimport `v2` com `DET2`, aceleração DirectML, correção serial vs leitura, módulo de ocorrências, dashboards `monitor.py` e `mlops_app.py`, entrega consolidada `lab-03/` | Correções de treino Windows, `DET2` + `VISOR_CLS` padrão, inversão `PP-OCRv6 -> TrOCR`, `_ocr_to_digits`, `ocorrencias.py` (62 códigos), `mlops_app.py` separado, `lab03.py`/`lab03.ipynb` executados do zero | `TrOCR` como leitor principal (gargalo >90% e overfitting no v2); exigência de letra no `serial` (roubava leitura do display); mistura de UI MLOps no monitor operacional |
 
 ## Declaração

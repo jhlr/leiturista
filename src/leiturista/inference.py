@@ -86,7 +86,12 @@ def _is_mostly_digits_or_numbers(text: str) -> bool:
     return raw_digits >= 1 and (raw_digits / len(t_clean)) >= 0.40
 
 def _ocr_to_digits(text: str) -> str:
-    """Mapeia letras confundidas com números apenas quando o texto é plausivelmente numérico."""
+    """Mapeia letras confundidas com números apenas quando o texto é plausivelmente numérico.
+
+    O prefixo de serial (SN, S/N, Nº, SERIAL...) é removido antes do mapeamento: sem isso o 'S' de
+    'SN:21668732' virava '5' e fabricava um dígito inicial."""
+    if text:
+        text = SERIAL_CLEAN_PREFIX_RE.sub("", text.strip())
     if not text or not _is_mostly_digits_or_numbers(text):
         return ""
     return re.sub(r"\D", "", text.translate(_OCR_CHAR_TO_DIGIT))

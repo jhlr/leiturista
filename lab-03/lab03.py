@@ -36,7 +36,7 @@ from leiturista.inference import (
 )
 from leiturista.models import resolve_device
 from leiturista.ocorrencias import CATALOGO_NOTAS, avaliar_coerencia
-from leiturista.rotulos import CLASSES, cohen_kappa, merge_and_kappa
+from leiturista.rotulos import CLASSES, CONCORDANCIA, bootstrap_kappa_ic, cohen_kappa, merge_and_kappa
 from leiturista.sanity import count_params, shape_table
 
 print("ROOT:", ROOT)
@@ -132,6 +132,13 @@ print(f"Rotuladas: {rel['rotuladas']} fotos | por rotulador: {rel['rotuladas_por
 print(f"Concordância bruta: {rel['concordancia']:.3f} | Kappa de Cohen geral: {rel['kappa_classe']:.3f}")
 for c in CLASSES:
     print(f"  kappa {c:<12}: {rel['kappa_por_classe'][c]:.3f}")
+pares_csv = list(csv.DictReader(open(ROOT / "lab-03" / "rotulos" / CONCORDANCIA, encoding="utf-8")))
+c1, c2 = [r["classe_1"] for r in pares_csv], [r["classe_2"] for r in pares_csv]
+lo, hi = bootstrap_kappa_ic(c1, c2)
+print(f"IC 95% (bootstrap de {len(pares_csv)} pares) do kappa geral: [{lo:.3f}, {hi:.3f}]")
+for c in ("legivel", "ilegivel"):
+    lo_c, hi_c = bootstrap_kappa_ic([str(x == c) for x in c1], [str(y == c) for y in c2])
+    print(f"  IC 95% kappa {c:<9}: [{lo_c:.3f}, {hi_c:.3f}]")
 print(f"Leitura igual: {rel['leitura_iguais']}/{rel['leitura_pares']} pares legíveis "
       f"({rel['leitura_iguais_preenchidos']}/{rel['leitura_pares_preenchidos']} quando os dois transcreveram)")
 print("Matriz de confusão (linha = rotulador_1, coluna = rotulador_2):")

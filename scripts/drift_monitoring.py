@@ -12,10 +12,11 @@ submete ambos ao endpoint /predict e computa:
       (categórica) → PSI (Population Stability Index)
     • confianca: 0.0 – 1.0 (contínua) → KS
 
-Interpretação padrão DevOps/MLOps:
-  KS < 0.05  → sem drift
-  KS 0.05–0.10 → drift leve (atenção)
-  KS > 0.10  → drift significativo (investigar)
+Interpretação do KS (duas amostras):
+  p < 0.05            → drift estatisticamente significativo (investigar)
+  p >= 0.05, KS >= 0.10 → alerta heurístico do painel, NÃO significativo
+  p >= 0.05, KS < 0.10  → sem evidência de drift
+  (com n = 100 contra 100, o KS crítico a 5% é ≈ 0,19: KS de 0,10 a 0,15 cabe no acaso)
 
   PSI < 0.10  → sem drift
   PSI 0.10–0.25 → drift moderado
@@ -153,17 +154,23 @@ def _coletar_metricas(
 # Estatísticas
 # ---------------------------------------------------------------------------
 
+KS_ALPHA = 0.05
+KS_ALERTA_HEURISTICO = 0.10
+
+
 def _ks_test(ref: list[float], prod: list[float]) -> dict:
     result = stats.ks_2samp(ref, prod)
-    ks = result.statistic
-    pvalue = result.pvalue
-    if ks < 0.05:
-        nivel = "✅ Sem drift"
-    elif ks < 0.10:
-        nivel = "⚠️  Drift leve"
+    ks = float(result.statistic)
+    pvalue = float(result.pvalue)
+    significativo = bool(pvalue < KS_ALPHA)
+    if significativo:
+        nivel = "❌ Drift significativo (p < 0.05)"
+    elif ks >= KS_ALERTA_HEURISTICO:
+        nivel = "⚠️  Alerta heurístico (p ≥ 0.05, não significativo)"
     else:
-        nivel = "❌ Drift significativo"
-    return {"ks": round(ks, 4), "p_value": round(pvalue, 4), "nivel": nivel}
+        nivel = "✅ Sem evidência de drift"
+    return {"ks": round(ks, 4), "p_value": round(pvalue, 4), "significativo": significativo,
+            "n_ref": len(ref), "n_prod": len(prod), "nivel": nivel}
 
 
 def _psi(ref: list[str], prod: list[str], categorias: list[str]) -> dict:

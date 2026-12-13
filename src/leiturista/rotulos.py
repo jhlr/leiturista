@@ -78,6 +78,29 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
     return float("nan") if pe == 1 else (po - pe) / (1 - pe)
 
 
+def bootstrap_kappa_ic(a: list[str], b: list[str], n_boot: int = 5000, alpha: float = 0.05,
+                       seed: int = 0) -> tuple[float, float]:
+    """Intervalo de confiança (percentil) do kappa de Cohen por bootstrap dos pares.
+
+    Com poucos pares (ex.: 50) o kappa pontual é impreciso; o IC mostra se "kappa >= 0,6" se sustenta."""
+    n = len(a)
+    if n == 0:
+        return float("nan"), float("nan")
+    rng = random.Random(seed)
+    ks: list[float] = []
+    for _ in range(n_boot):
+        idx = [rng.randrange(n) for _ in range(n)]
+        k = cohen_kappa([a[i] for i in idx], [b[i] for i in idx])
+        if k == k:  # descarta NaN (amostra em que os dois rotuladores só usam uma classe)
+            ks.append(k)
+    if not ks:
+        return float("nan"), float("nan")
+    ks.sort()
+    lo = ks[int(alpha / 2 * len(ks))]
+    hi = ks[min(int((1 - alpha / 2) * len(ks)), len(ks) - 1)]
+    return lo, hi
+
+
 def _write_csv(path: Path, rows: list[dict[str, object]], fields: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:

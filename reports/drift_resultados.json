@@ -25,7 +25,7 @@
     "significativo": false,
     "n_ref": 100,
     "n_prod": 100,
-    "nivel": "⚠️  Drift leve"
+    "nivel": "✅ Sem evidência de drift"
   },
   "psi_funcao": {
     "psi": 0.0041,
